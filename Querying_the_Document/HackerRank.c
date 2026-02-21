@@ -16,17 +16,17 @@ int paragraphCount, sentenceCount, wordCount;
 
 char* kth_word_in_mth_sentence_of_nth_paragraph(char**** document, int k, int m, int n) 
 {
-    return document[k][m][n];
+    return document[n - 1][m - 1][k - 1];
 }
 
 char** kth_sentence_in_mth_paragraph(char**** document, int k, int m) 
 { 
-    return document[k][m];
+    return document[m - 1][k - 1];
 }   
 
 char*** kth_paragraph(char**** document, int k) 
 {
-    return document[k];
+    return document[k - 1];
 }
 
 
@@ -62,13 +62,13 @@ char** split(char* text, enum SPLIT textType)
     char* splitedChunk = strtok(copyText, delimiter);
     char* memForSplitedChunk;
 
-    do
+    while (splitedChunk != NULL)
     {
+        size_t chunkLength = strlen(splitedChunk);
         count++;
-        maxLength = strlen(splitedChunk);
-        if (strlen(splitedChunk) > maxLength) maxLength = strlen(splitedChunk);
+        if (chunkLength > maxLength) maxLength = chunkLength;
         splitedChunk = strtok(NULL, delimiter);
-    } while (splitedChunk != NULL);
+    }
 
     switch (textType)
     {
@@ -85,14 +85,13 @@ char** split(char* text, enum SPLIT textType)
 
 
     int i = 0;
-    do
+    while (splitedChunk != NULL)
     {
         memForSplitedChunk = (char*)calloc(maxLength, sizeof(char));
         strcpy(memForSplitedChunk, splitedChunk);
         results[i++] = memForSplitedChunk;
         splitedChunk = strtok(NULL, delimiter);
-
-    } while (splitedChunk != NULL);
+    }
     
     free(copyText);
     return results;
@@ -115,6 +114,10 @@ char**** get_document(char* text)
         {
             currentWord = split(currentSentence[j], SPLIT_WORD);
             sentence = (char**)calloc(wordCount, sizeof(char*));
+            for (int k = 0; k < wordCount; k++)
+            {
+                sentence[k] = currentWord[k];
+            }
             paragraph[j] = sentence;
         }
         document[i] = paragraph;
